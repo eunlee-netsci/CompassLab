@@ -34,7 +34,13 @@ JOBS = {
     "Yoona_Jang":   "Yoona_Jang.jpg",
     "Sanghun_Park": "Sanghun_Park.png",
     "JW_Lee":       "JW_Lee.png",
+    "Sangjae_Park": "Sangjae_Park.jpg",
+    "Hasti":        "Hasti.png",
 }
+
+# optional hand-tuned square crops, in original-image pixels (left, top, right, bottom);
+# values may fall outside the frame - the canvas is padded with white first
+CROPS = {}
 
 _session = None
 
@@ -70,7 +76,12 @@ def face_box(rgb):
     for name in ("haarcascade_frontalface_default.xml",
                  "haarcascade_frontalface_alt2.xml",
                  "haarcascade_profileface.xml"):
-        cc = cv2.CascadeClassifier(cv2.data.haarcascades + name)
+        try:
+            cc = cv2.CascadeClassifier(cv2.data.haarcascades + name)
+        except Exception:
+            continue
+        if cc.empty():          # OpenCV 5 no longer ships the haar cascades
+            continue
         faces = cc.detectMultiScale(gray, scaleFactor=1.08, minNeighbors=6,
                                     minSize=(max(30, w // 20), max(30, h // 20)))
         if len(faces):
@@ -109,13 +120,11 @@ def head_box(alpha, w, h):
     head_w = max(xs[-1] - xs[0] + 1, 40)
     head_cx = (xs[0] + xs[-1]) / 2.0
 
-    side = min(max(head_w * 2.5, subj_h * 0.62), min(w, h))
-    left = head_cx - side / 2.0
-    top_c = top - side * 0.11
-
-    left = int(round(max(0, min(w - side, left))))
-    top_c = int(round(max(0, min(h - side, top_c))))
-    side = int(round(side))
+    # no clamping to the frame: the canvas is padded with white before cropping,
+    # so a tightly-shot photo still gets a crop centred on the head
+    side = int(round(max(head_w * 2.5, subj_h * 0.62)))
+    left = int(round(head_cx - side / 2.0))
+    top_c = int(round(top - side * 0.11))
     return (left, top_c, left + side, top_c + side)
 
 
@@ -152,13 +161,8 @@ def run(stem, fname):
 
     flat, alpha = cutout(im)
 
-    # white margin so a portrait crop is never clipped by the frame edge
-    pad = int(0.5 * min(flat.size))
-    padded = Image.new("RGB", (flat.width + 2 * pad, flat.height + 2 * pad), "white")
-    padded.paste(flat, (pad, pad))
-
-    box = face_box(flat)
-    how = "face"
+    box = CROPS.get(stem) or face_box(flat)
+    how = "fixed" if stem in CROPS else "face"
     if box is None and alpha is not None:
         box = head_box(alpha, *flat.size)
         how = "mask"
@@ -167,8 +171,20 @@ def run(stem, fname):
         s = min(flat.size)
         box = ((flat.width - s) // 2, int((flat.height - s) * 0.3),
                (flat.width - s) // 2 + s, int((flat.height - s) * 0.3) + s)
+
+    # white margin so a portrait crop is never clipped by the frame edge
+    pad = max(0, -box[0], -box[1],
+              box[2] - flat.width, box[3] - flat.height) + 8
+    padded = Image.new("RGB", (flat.width + 2 * pad, flat.height + 2 * pad), "white")
+    padded.paste(flat, (pad, pad))
     box = (box[0] + pad, box[1] + pad, box[2] + pad, box[3] + pad)
+    upscale = SIZE / float(box[2] - box[0])
     crop = padded.crop(box).resize((SIZE, SIZE), Image.LANCZOS)
+    if upscale > 1.5:
+        # a small source photo turns sensor/JPEG noise into stray pencil marks:
+        # smooth flat areas but keep the edges the sketch is drawn from
+        crop = Image.fromarray(cv2.bilateralFilter(np.asarray(crop), d=0,
+                                                   sigmaColor=35, sigmaSpace=9))
 
     a = sketch(crop, blur=SIZE / 150.0)
     a = match_tone(a)
@@ -189,6 +205,7 @@ def run(stem, fname):
 
     chk = np.asarray(out, dtype=np.float32)
     print(f"  {stem:14s} bg={'yes' if alpha is not None else 'NO '} crop={how:6s} "
+          f"up={upscale:.1f}x "
           f"box={box} mean={chk.mean():.1f} dark={(chk < 200).mean():.3f} "
           f"-> {dst.name} {dst.stat().st_size // 1024} KB")
 

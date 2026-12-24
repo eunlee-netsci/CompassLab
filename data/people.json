@@ -40,6 +40,36 @@
       ]
     },
     {
+      "id": "postdoc",
+      "title": {
+        "en": "Postdoctoral Researcher",
+        "ko": "박사후연구원"
+      },
+      "layout": "grid",
+      "people": [
+        {
+          "name": "Hasti Narimanzadeh",
+          "role": {
+            "en": "Postdoctoral Researcher, Dept. of Scientific Computing",
+            "ko": "과학컴퓨팅학과 박사후연구원"
+          },
+          "photo": "assets/img/people/Hasti.png",
+          "bio": {
+            "en": "Ph.D., Aalto University. Joined the lab in December 2026.",
+            "ko": "핀란드 알토대학교 박사. 2026년 12월 연구실 합류."
+          },
+          "interests": {
+            "en": "Network structure, social media discourse, climate discourse",
+            "ko": "네트워크 구조, 소셜 미디어 담론, 기후 담론"
+          },
+          "hobby": {
+            "en": "Piano, coffee",
+            "ko": "피아노, 커피"
+          }
+        }
+      ]
+    },
+    {
       "id": "grad",
       "title": {
         "en": "Graduate Students",
@@ -174,6 +204,23 @@
             "ko": "학문적 순혈주의, 사회 불평등"
           },
           "email": "202210637@pknu.ac.kr"
+        },
+        {
+          "name": "Sangjae Park",
+          "nameKo": "박상재",
+          "role": {
+            "en": "B.S., Dept. of Scientific Computing",
+            "ko": "과학컴퓨팅학과 학사과정"
+          },
+          "photo": "assets/img/people/Sangjae_Park.png",
+          "interests": {
+            "en": "How evaluation criteria (fitness) and incentive structures shape the choices agents make, keeping groups from being captured by private interest, and designing systems for better decisions",
+            "ko": "판단 주체의 평가 기준(적합도)과 인센티브 구조, 집단의 사익 포획 문제, 더 나은 의사결정을 돕는 시스템 설계"
+          },
+          "hobby": {
+            "en": "Cooking, coffee, walking, exploring libraries and the web, building the tools I need",
+            "ko": "요리, 커피, 산책, 도서관·웹 탐색, 필요한 도구 만들기"
+          }
         }
       ]
     },
