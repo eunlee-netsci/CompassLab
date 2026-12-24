@@ -65,7 +65,13 @@
           "hobby": {
             "en": "Piano, coffee",
             "ko": "피아노, 커피"
-          }
+          },
+          "links": [
+            {
+              "label": "Google Scholar",
+              "url": "https://scholar.google.com/citations?user=mtHkLoUAAAAJ"
+            }
+          ]
         }
       ]
     },
@@ -122,6 +128,56 @@
               "url": ""
             }
           ]
+        },
+        {
+          "name": "Sangheon Park",
+          "nameKo": "박상헌",
+          "role": {
+            "en": "MS student, Dept. of Scientific Computing",
+            "ko": "과학컴퓨팅학과 석사과정"
+          },
+          "note": {
+            "en": "from Mar 2027",
+            "ko": "2027년 3월 입학 예정"
+          },
+          "photo": "assets/img/people/Sanghun_Park.png",
+          "interests": {
+            "en": "Complex networks, percolation theory, structural robustness of the connectome",
+            "ko": "복잡계 네트워크, 퍼콜레이션 이론, 커넥톰의 구조적 견고성 분석"
+          },
+          "hobby": {
+            "en": "Music, films",
+            "ko": "음악 감상, 영화 보기"
+          },
+          "links": []
+        },
+        {
+          "name": "Hyeonmin Roh",
+          "nameKo": "노현민",
+          "role": {
+            "en": "MS student, Dept. of Scientific Computing",
+            "ko": "과학컴퓨팅학과 석사과정"
+          },
+          "note": {
+            "en": "from Mar 2027",
+            "ko": "2027년 3월 입학 예정"
+          },
+          "photo": "assets/img/people/Hyeon_Roh.png",
+          "interests": {
+            "en": "Academic inbreeding, social inequality",
+            "ko": "학문적 순혈주의, 사회 불평등"
+          },
+          "hobby": {
+            "en": "Always seeking for new things",
+            "ko": "늘 새로운 것을 찾아다니기"
+          },
+          "email": "202210637@pknu.ac.kr",
+          "links": [
+            {
+              "label": "GitHub",
+              "url": "https://github.com/DailyDailyCode"
+            }
+          ]
         }
       ]
     },
@@ -157,24 +213,6 @@
           ]
         },
         {
-          "name": "Sangheon Park",
-          "nameKo": "박상헌",
-          "role": {
-            "en": "B.S., Dept. of Scientific Computing",
-            "ko": "과학컴퓨팅학과 학사과정"
-          },
-          "photo": "assets/img/people/Sanghun_Park.png",
-          "interests": {
-            "en": "Complex networks, percolation theory, structural robustness of the connectome",
-            "ko": "복잡계 네트워크, 퍼콜레이션 이론, 커넥톰의 구조적 견고성 분석"
-          },
-          "hobby": {
-            "en": "Music, films",
-            "ko": "음악 감상, 영화 보기"
-          },
-          "links": []
-        },
-        {
           "name": "Jaewon Lee",
           "nameKo": "이재원",
           "role": {
@@ -191,19 +229,6 @@
             "ko": "헬스, 여행, 영화감상"
           },
           "links": []
-        },
-        {
-          "name": "Hyeonmin Roh",
-          "nameKo": "노현민",
-          "role": {
-            "en": "B.S., Dept. of Scientific Computing",
-            "ko": "과학컴퓨팅학과 학사과정"
-          },
-          "interests": {
-            "en": "Academic inbreeding, social inequality",
-            "ko": "학문적 순혈주의, 사회 불평등"
-          },
-          "email": "202210637@pknu.ac.kr"
         },
         {
           "name": "Sangjae Park",

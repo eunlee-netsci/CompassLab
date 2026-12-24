@@ -36,6 +36,7 @@ JOBS = {
     "JW_Lee":       "JW_Lee.png",
     "Sangjae_Park": "Sangjae_Park.jpg",
     "Hasti":        "Hasti.png",
+    "Hyeon_Roh":    "Hyeon_Roh.jpg",
 }
 
 # optional hand-tuned square crops, in original-image pixels (left, top, right, bottom);
