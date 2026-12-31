@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게시판 암호화 도구 — COMPASS Lab</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.7 -apple-system, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+         max-width: 44rem; margin: 3rem auto 6rem; padding: 0 1.5rem; }
+  h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+  .sub { color: #777; margin-top: 0; }
+  fieldset { border: 1px solid #ccc; border-radius: 6px; padding: 1.25rem; margin: 1.5rem 0; }
+  legend { padding: 0 .4rem; font-weight: 600; }
+  label { display: block; margin: .9rem 0 .3rem; font-size: .9rem; }
+  input[type=file], input[type=password] { width: 100%; padding: .55rem .7rem; font: inherit;
+         border: 1px solid #bbb; border-radius: 4px; background: canvas; color: canvastext; box-sizing: border-box; }
+  button { font: inherit; padding: .6rem 1.1rem; border-radius: 4px; border: 1px solid #1b4d89;
+           background: #1b4d89; color: #fff; cursor: pointer; margin-top: 1.25rem; }
+  button[disabled] { opacity: .5; cursor: default; }
+  .msg { margin-top: 1rem; font-size: .9rem; }
+  .ok { color: #1b6b36; } .err { color: #b3261e; }
+  ol { padding-left: 1.3rem; } li { margin: .4rem 0; }
+  code { background: #8882; padding: .1rem .3rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>게시판 암호화 도구</h1>
+<p class="sub">Board encryption tool · 이 파일은 브라우저에서 바로 열어서 쓰면 됩니다. 인터넷 연결이나 설치가 필요 없습니다.</p>
+
+<fieldset>
+<legend>쓰는 법 · How to use</legend>
+<ol>
+  <li><code>data/members/board.source.json</code> 을 고릅니다. <span style="color:#777">Choose the plaintext source file.</span></li>
+  <li>연구실 공용 비밀번호를 두 번 입력합니다. <span style="color:#777">Type the lab passphrase twice.</span></li>
+  <li>내려받은 <code>board.enc.json</code> 을 <code>data/members/</code> 에 덮어쓰고 commit·push 합니다.
+      <span style="color:#777">Save the downloaded file over the one in data/members/, then commit and push.</span></li>
+</ol>
+<p style="font-size:.85rem;color:#777;margin:0">비밀번호는 어디에도 저장되지 않습니다. 잊어버리면 문서를 다시 암호화하는 수밖에 없습니다.<br>
+The passphrase is never stored. If you forget it, the only way back is to encrypt the source again.</p>
+</fieldset>
+
+<fieldset>
+<legend>암호화 · Encrypt</legend>
+<label for="f">원본 JSON · source JSON</label>
+<input type="file" id="f" accept=".json,application/json">
+<label for="p1">비밀번호 · passphrase</label>
+<input type="password" id="p1" autocomplete="new-password">
+<label for="p2">비밀번호 확인 · confirm</label>
+<input type="password" id="p2" autocomplete="new-password">
+<button id="go" disabled>암호화해서 내려받기 · Encrypt and download</button>
+<p class="msg" id="msg"></p>
+</fieldset>
+
+<script>
+var ITER = 250000;
+var f = document.getElementById("f"), p1 = document.getElementById("p1"),
+    p2 = document.getElementById("p2"), go = document.getElementById("go"),
+    msg = document.getElementById("msg");
+
+function check() {
+  go.disabled = !(f.files.length && p1.value.length >= 6 && p1.value === p2.value);
+}
+[f, p1, p2].forEach(function (n) { n.addEventListener("input", check); n.addEventListener("change", check); });
+
+function b64(buf) {
+  var b = new Uint8Array(buf), s = "";
+  for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+go.addEventListener("click", function () {
+  msg.className = "msg"; msg.textContent = "암호화 중… · Encrypting…";
+  go.disabled = true;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var text = reader.result;
+    try { JSON.parse(text); } catch (e) {
+      msg.className = "msg err"; msg.textContent = "JSON 형식이 아닙니다. · Not valid JSON."; check(); return;
+    }
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var enc = new TextEncoder();
+    crypto.subtle.importKey("raw", enc.encode(p1.value), "PBKDF2", false, ["deriveKey"])
+      .then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" },
+          base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+      })
+      .then(function (key) {
+        return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(text));
+      })
+      .then(function (ct) {
+        var pack = { v: 1, kdf: "PBKDF2-SHA256", iter: ITER,
+                     salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+        var blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "board.enc.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        msg.className = "msg ok";
+        msg.textContent = "완료. board.enc.json 을 data/members/ 에 덮어쓰세요. · Done — save it into data/members/.";
+        p1.value = ""; p2.value = ""; check();
+      })
+      .catch(function (e) {
+        msg.className = "msg err"; msg.textContent = "실패: " + e; check();
+      });
+  };
+  reader.readAsText(f.files[0]);
+});
+</script>
+</body>
+</html>
